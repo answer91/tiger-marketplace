@@ -24,3 +24,4 @@ personal ai plugins repo
 # skills
  - go-test-skill
  - git-worktree-skill
+ - git-commit-skill
