@@ -29,11 +29,15 @@
 ```
 
 **单号**：关联的需求/缺陷/任务单据编号，与研发流程系统保持一致（如 `PROJ-123`、`WANT-346890`）。
+单号**允许含 `:`**（如 `PROJ:123`、`PROJ-123:456`），但**不得含空格、不得以 `:` 结尾**。
+因此单号与 type 之间的分隔符固定为 `: `（冒号 + 空格）；解析 header 时**按 `: ` 定位**，
+不能取"第一个冒号"，否则 `PROJ:123` 会被截成 `PROJ`。
 没有关联单据的提交（`docs`、`chore`、`ci` 等）使用团队约定的占位符 `NO-ISSUE`，
 **不允许留空或省略前缀**——格式统一才能被工具链稳定解析。
 
 ```
 PROJ-123: feat(auth): 支持企业微信扫码登录
+PROJ:123: feat(auth): 支持企业微信扫码登录
 NO-ISSUE: docs(readme): 补充插件安装步骤
 ```
 
@@ -259,8 +263,8 @@ npx husky init && echo 'npx --no -- commitlint --edit "$1"' > .husky/commit-msg
 `commitlint.config.js`：
 
 ```js
-// 单号格式：大写字母/数字 + 连字符 + 数字；无关联单据时用 NO-ISSUE
-const TICKET = /^([A-Z][A-Z0-9]*-\d+|NO-ISSUE):\s/;
+// 单号：不含空格、不以 ':' 结尾，内部允许出现 ':'（如 PROJ:123）；无关联单据时用 NO-ISSUE
+const TICKET = /^([^\s:]+(?::[^\s:]+)*):\s/;
 
 export default {
   extends: ['@commitlint/config-conventional'],
@@ -268,7 +272,8 @@ export default {
   // 按「<单号>: <type>(<scope>): <subject>」解析 header
   parserPreset: {
     parserOpts: {
-      headerPattern: /^([A-Z][A-Z0-9]*-\d+|NO-ISSUE): (\w+)(?:\(([^)]*)\))?(?:!)?: (.+)$/,
+      // 单号用惰性匹配，直到遇到 ': '（冒号 + 空格）为止——不能用「第一个冒号」切
+      headerPattern: /^([^\s]+?): (\w+)(?:\(([^)]*)\))?(?:!)?: (.+)$/,
       headerCorrespondence: ['ticket', 'type', 'scope', 'subject'],
       issuePrefixes: ['#'],
       noteKeywords: ['BREAKING CHANGE', 'BREAKING-CHANGE'],
@@ -305,6 +310,8 @@ export default {
 
 > - `header-max-length` 放宽到 100 是因为前面多了单号前缀，subject 仍单独限制 ≤50。
 > - 单号格式不同时，只需改 `TICKET` 与 `headerPattern` 两处正则（如 Jira 的 `^[A-Z]+-\d+`）。
+> - **单号可含 `:`**，所以两处正则都用 `[^\s]` 取"非空白"，靠 `: `（冒号 + 空格）定位分隔符；
+>   若改成"取第一个冒号"，`PROJ:123` 会被切成 `PROJ`。
 > - 校验只拦"格式"，拦不住"信息量"。`PROJ-1: fix: 修复问题` 能通过 lint，但仍是不合格提交。
 
 ### 10.3 自动生成

@@ -1,14 +1,29 @@
 ---
-description: 修改最近一次 git commit（amend），按 git-commit-skill 规范重写 message 并保留原 Change-Id。可选携带一个标题参数。
+description: '修改最近一次 git commit（amend），接收一个单号作为参数，按 git-commit-skill 规范重写 message 并保留原 Change-Id。'
 ---
 
 按 `git-commit-skill` 技能 §3 执行 amend 流程，规则细节见 `skills/git-commit-skill/SKILL.md`。
 
+## 参数
+
+`$ARGUMENTS`：**单号**（必填），用于替换 header 前缀；单号后可跟一个空格再追加**可选标题**。
+
+> **单号本身可能含冒号**（如 `PROJ:123`）。参数按**第一个空格**切分，第一个 token 是单号；
+> 单号内不得含空格，也不得以 `:` 结尾。
+
+| 输入 | 效果 |
+|---|---|
+| `PROJ-123` | 只把 header 前缀换成 `PROJ-123`，原 subject 保留 |
+| `PROJ-123 支持企业微信扫码登录` | 前缀换成 `PROJ-123`，subject 换成给定标题 |
+| `PROJ:123` | 前缀换成 `PROJ:123`，原 subject 保留 |
+| 空 | 沿用原提交的单号，amend 前告知用户 |
+
 ## 步骤
 
-1. 读取原 message：`git log -1 --format='%B'`，取出 `Change-Id:` 行。
-2. 分析本次变更（跳过 `*.md` 与 `*_test.go` 的正文分析），按 skill 的三段式模板重写 body。
-3. `$ARGUMENTS` **不为空** → 替换标题；**为空** → 标题不变，仅更新 body。
+1. 读取原 message：`git log -1 --format='%B'`，取出 `Change-Id:` 行、原单号与原标题。
+2. 用 `$ARGUMENTS` 的单号替换 header 前缀；给了可选标题则一并替换 subject，否则保留原 subject。
+   前缀与 type 之间固定用 `: `（英文冒号 + 一个空格），**不要用"第一个冒号"定位**（单号可能含 `:`）。
+3. 分析本次变更（跳过 `*.md` 与 `*_test.go` 的正文分析），按三段式模板重写 body。
 4. `git add` 本次要并入的文件：**包含** `*_test.go`，**不包含** `*.md`。
 5. `git commit --amend -m "$(cat <<'EOF' ... EOF)"`，把原 `Change-Id:` **手工填回 message 最后一段**
    （heredoc 用 `'EOF'` 不会展开变量，不能写 `$OLD_CHANGE_ID`）。
