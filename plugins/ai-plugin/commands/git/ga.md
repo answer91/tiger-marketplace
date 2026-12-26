@@ -22,7 +22,7 @@ description: '修改最近一次 git commit（amend），接收一个单号作�
 
 1. 读取原 message：`git log -1 --format='%B'`，取出 `Change-Id:` 行、原单号与原标题。
 2. 用 `$ARGUMENTS` 的单号替换 header 前缀；给了可选标题则一并替换 subject，否则保留原 subject。
-   前缀与 type 之间固定用 `: `（英文冒号 + 一个空格），**不要用"第一个冒号"定位**（单号可能含 `:`）。
+   前缀与 type 之间**只有一个空格（无冒号）**；单号可能含 `:`，**按第一个空格切，不要按冒号切**。
 3. 分析本次变更（跳过 `*.md` 与 `*_test.go` 的正文分析），按三段式模板重写 body。
 4. `git add` 本次要并入的文件：**包含** `*_test.go`，**不包含** `*.md`。
 5. `git commit --amend -m "$(cat <<'EOF' ... EOF)"`，把原 `Change-Id:` **手工填回 message 最后一段**

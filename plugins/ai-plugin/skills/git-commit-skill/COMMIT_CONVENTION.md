@@ -1,7 +1,7 @@
 # 代码提交信息规范（Commit Message Convention）
 
 > 本规范基于 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/)，并在 header 前增加
-> **单号前缀**（`<单号>: `），使提交能与需求/缺陷单据双向追溯。适用于任何语言、任何规模的项目。
+> **单号前缀**（`<单号> `），使提交能与需求/缺陷单据双向追溯。适用于任何语言、任何规模的项目。
 > 注意：单号前缀属于本地扩展，标准 Conventional Commits 解析器不认，需按 §10.2 / §10.3 配置解析规则。
 
 ---
@@ -21,7 +21,7 @@
 ## 2. 基本格式
 
 ```
-<单号>: <type>(<scope>): <subject>
+<单号> <type>(<scope>): <subject>
                                     ← 空行（必须有）
 <body>
                                     ← 空行（必须有）
@@ -30,20 +30,21 @@
 
 **单号**：关联的需求/缺陷/任务单据编号，与研发流程系统保持一致（如 `PROJ-123`、`WANT-346890`）。
 单号**允许含 `:`**（如 `PROJ:123`、`PROJ-123:456`），但**不得含空格、不得以 `:` 结尾**。
-因此单号与 type 之间的分隔符固定为 `: `（冒号 + 空格）；解析 header 时**按 `: ` 定位**，
-不能取"第一个冒号"，否则 `PROJ:123` 会被截成 `PROJ`。
+单号与 type 之间用**一个空格**分隔（**没有冒号**）；解析 header 时取**第一个空格前的 token**
+作为单号，不能按冒号切分，否则 `PROJ:123` 会被截成 `PROJ`。
 没有关联单据的提交（`docs`、`chore`、`ci` 等）使用团队约定的占位符 `NO-ISSUE`，
 **不允许留空或省略前缀**——格式统一才能被工具链稳定解析。
 
 ```
-PROJ-123: feat(auth): 支持企业微信扫码登录
-PROJ:123: feat(auth): 支持企业微信扫码登录
-NO-ISSUE: docs(readme): 补充插件安装步骤
+PROJ-123 feat(auth): 支持企业微信扫码登录
+PROJ:123 feat(auth): 支持企业微信扫码登录
+NO-ISSUE docs(readme): 补充插件安装步骤
 ```
 
 - 第一行（header）**必填**：`单号`、`type`、`subject` 三项必填，`scope` 选填。
 - **body 必填**（见 §6），`footer` 选填；只有 body 也写不出来的提交，说明这次改动不该提交。
-- `单号` 后必须是**英文冒号 + 一个空格** `: `，`type(scope)` 后同理；不要用中文冒号、全角空格。
+- `单号` 后必须是**一个空格**（**没有冒号**）；`type(scope)` 后是**英文冒号 + 一个空格** `: `；
+  不要用中文冒号、全角空格。
 - 三段之间各留**一个空行**。Git 用空行区分"标题"和"正文"，缺少空行会导致标题被截断、
   `git log --oneline` 显示错乱。
 - header 总长度 ≤ **100** 字符（含单号前缀），其中 subject ≤ **50** 字符，
@@ -77,7 +78,7 @@ NO-ISSUE: docs(readme): 补充插件安装步骤
 **破坏性变更**用 `!` 标记或 footer 说明，不要自创 `feat!` 以外的写法：
 
 ```
-PROJ-456: feat(api)!: 移除 v1 用户接口
+PROJ-456 feat(api)!: 移除 v1 用户接口
 
 BREAKING CHANGE: 删除 GET /v1/user/{id}，调用方需迁移到 GET /v2/users/{id}。
 ```
@@ -89,9 +90,9 @@ BREAKING CHANGE: 删除 GET /v1/user/{id}，调用方需迁移到 GET /v2/users/
 用**模块名 / 包名 / 目录名 / 业务域**，小写、短横线连接，不要写人名或动词。
 
 ```
-PROJ-123: feat(auth): 支持企业微信扫码登录
-BUG-2048: fix(order-export): 导出超过 1 万行时内存溢出
-NO-ISSUE: docs(readme): 补充本地开发环境说明
+PROJ-123 feat(auth): 支持企业微信扫码登录
+BUG-2048 fix(order-export): 导出超过 1 万行时内存溢出
+NO-ISSUE docs(readme): 补充本地开发环境说明
 ```
 
 - 只有一个模块的小项目可以省略 scope。
@@ -113,7 +114,7 @@ NO-ISSUE: docs(readme): 补充本地开发环境说明
 6. 描述**结果**而不是**动作过程**：写"避免重复提交订单"，不写"加了一个 if 判断"。
 7. **单号只出现在 header 最前面**，不要重复写进 subject，也不要塞进 scope。
 
-> 下表只比较 subject 的写法，为便于对照省略了单号前缀；真实提交需补齐 `<单号>: `。
+> 下表只比较 subject 的写法，为便于对照省略了单号前缀；真实提交需补齐 `<单号> `。
 
 | ❌ 反例 | ✅ 正例 |
 |---|---|
@@ -122,7 +123,7 @@ NO-ISSUE: docs(readme): 补充本地开发环境说明
 | `fix bug` | `fix(cart): 商品下架后购物车数量计算错误` |
 | `add code` | `feat(search): 支持按标签过滤` |
 | `修改了一些配置，顺便改了日志` | 拆成两个提交：`build: 升级 spring-boot 到 3.2.1` + `refactor(log): 统一日志格式` |
-| `feat(login): PROJ-123 修复验证码` | `PROJ-123: fix(login): 修复验证码过期后仍可提交` |
+| `feat(login): PROJ-123 修复验证码` | `PROJ-123 fix(login): 修复验证码过期后仍可提交` |
 
 ---
 
@@ -140,7 +141,7 @@ NO-ISSUE: docs(readme): 补充本地开发环境说明
 - 涉及多个不相关主题时，说明"为什么要放在一起"，更好的做法是拆成多个提交。
 
 ```
-BUG-1024: fix(order): 修复并发下单导致库存超卖
+BUG-1024 fix(order): 修复并发下单导致库存超卖
 
 下单接口在高并发下先查库存再扣减，两次操作非原子，存在超卖窗口。
 改为使用 UPDATE ... WHERE stock >= ? 的条件更新，扣减失败直接返回库存不足。
@@ -177,7 +178,7 @@ Reviewed-by: Name <mail@example.com>
 ### 示例 A：新功能（带 body 和 issue）
 
 ```
-WANT-346890: feat(plugin): 支持插件市场按评分排序
+WANT-346890 feat(plugin): 支持插件市场按评分排序
 
 插件列表接口新增 sort 参数，支持 rating / downloads / updatedAt 三种排序，
 默认保持 updatedAt 倒序以兼容旧客户端。
@@ -188,7 +189,7 @@ Closes #214
 ### 示例 B：缺陷修复（body 说明原因与影响，可简短但不能省）
 
 ```
-BUG-2048: fix(upload): 文件名含中文时下载后乱码
+BUG-2048 fix(upload): 文件名含中文时下载后乱码
 
 Content-Disposition 未按 RFC 5987 编码，浏览器按 ISO-8859-1 解析。
 改为 filename*=UTF-8''<urlencoded> 格式，同时保留 filename 兼容旧浏览器。
@@ -197,7 +198,7 @@ Content-Disposition 未按 RFC 5987 编码，浏览器按 ISO-8859-1 解析。
 ### 示例 C：重构（说明"行为不变"）
 
 ```
-NO-ISSUE: refactor(config): 将散落的硬编码超时时间收敛到 Config 类
+NO-ISSUE refactor(config): 将散落的硬编码超时时间收敛到 Config 类
 
 行为不变，仅为后续支持按环境配置超时做准备。
 涉及模块：http-client、scheduler、db-pool。
@@ -206,7 +207,7 @@ NO-ISSUE: refactor(config): 将散落的硬编码超时时间收敛到 Config �
 ### 示例 D：回滚
 
 ```
-PROJ-123: revert(plugin): 回滚"支持插件市场按评分排序"
+PROJ-123 revert(plugin): 回滚"支持插件市场按评分排序"
 
 This reverts commit 3f9c1a2.
 原因：排序字段未建索引，生产环境全表扫描导致 P99 从 80ms 涨到 2.3s。
@@ -243,7 +244,7 @@ git config commit.template .gitmessage
 `.gitmessage` 内容：
 
 ```
-# <单号>: <type>(<scope>): <subject>    # 单号必填（无单号写 NO-ISSUE）；subject ≤50 字符
+# <单号> <type>(<scope>): <subject>    # 单号必填（无单号写 NO-ISSUE）；subject ≤50 字符
 #
 # 为什么改、改成了什么（每行 ≤72 字符）
 #
@@ -263,17 +264,18 @@ npx husky init && echo 'npx --no -- commitlint --edit "$1"' > .husky/commit-msg
 `commitlint.config.js`：
 
 ```js
-// 单号：不含空格、不以 ':' 结尾，内部允许出现 ':'（如 PROJ:123）；无关联单据时用 NO-ISSUE
-const TICKET = /^([^\s:]+(?::[^\s:]+)*):\s/;
+// 单号：第一个空格前的 token，不含空格、不以 ':' 结尾，内部允许 ':'（如 PROJ:123）；无关联单据用 NO-ISSUE
+// 注意 [^\s:] 结尾 —— 排除旧格式「PROJ-123: feat(x): y」把冒号带进单号
+const TICKET = /^(\S*[^\s:]) (?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^)]*\))?!?: /;
 
 export default {
   extends: ['@commitlint/config-conventional'],
 
-  // 按「<单号>: <type>(<scope>): <subject>」解析 header
+  // 按「<单号> <type>(<scope>): <subject>」解析 header
   parserPreset: {
     parserOpts: {
-      // 单号用惰性匹配，直到遇到 ': '（冒号 + 空格）为止——不能用「第一个冒号」切
-      headerPattern: /^([^\s]+?): (\w+)(?:\(([^)]*)\))?(?:!)?: (.+)$/,
+      // 单号 = 第一个空格前的 token（不含空格、不以 ':' 结尾）；type 之后才是 ': '
+      headerPattern: /^(\S*[^\s:]) (\w+)(?:\(([^)]*)\))?(?:!)?: (.+)$/,
       headerCorrespondence: ['ticket', 'type', 'scope', 'subject'],
       issuePrefixes: ['#'],
       noteKeywords: ['BREAKING CHANGE', 'BREAKING-CHANGE'],
@@ -286,7 +288,7 @@ export default {
       rules: {
         'ticket-required': ({ header }) => [
           TICKET.test(header || ''),
-          '提交信息必须以单号开头：PROJ-123: feat(scope): 说明；无单号写 NO-ISSUE',
+          '提交信息必须以单号开头：PROJ-123 feat(scope): 说明；无单号写 NO-ISSUE',
         ],
       },
     },
@@ -310,9 +312,9 @@ export default {
 
 > - `header-max-length` 放宽到 100 是因为前面多了单号前缀，subject 仍单独限制 ≤50。
 > - 单号格式不同时，只需改 `TICKET` 与 `headerPattern` 两处正则（如 Jira 的 `^[A-Z]+-\d+`）。
-> - **单号可含 `:`**，所以两处正则都用 `[^\s]` 取"非空白"，靠 `: `（冒号 + 空格）定位分隔符；
+> - **单号可含 `:`**，所以两处正则都用 `[^\s]` 取"非空白"（单号 = 第一个空格前的 token）；
 >   若改成"取第一个冒号"，`PROJ:123` 会被切成 `PROJ`。
-> - 校验只拦"格式"，拦不住"信息量"。`PROJ-1: fix: 修复问题` 能通过 lint，但仍是不合格提交。
+> - 校验只拦"格式"，拦不住"信息量"。`PROJ-1 fix: 修复问题` 能通过 lint，但仍是不合格提交。
 
 ### 10.3 自动生成
 
@@ -341,5 +343,5 @@ export default {
 
 ## 12. 一句话总结
 
-> **`<单号>: <type>(<scope>): 用祈使句说清改了什么` + 空行 + 为什么改 + 空行 + 破坏性变更与关联单据。**
+> **`<单号> <type>(<scope>): 用祈使句说清改了什么` + 空行 + 为什么改 + 空行 + 破坏性变更与关联单据。**
 > 单号给追溯的人，标题给"要不要看"的人，正文给"要排查"的人，footer 给工具。
